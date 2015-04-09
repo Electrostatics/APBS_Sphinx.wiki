@@ -1,1 +1,1 @@
-=Sphinx White Paper
+#Sphinx White Paper
