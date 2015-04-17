@@ -43,7 +43,9 @@ And then the plugin can access the position information as a Python dictionary.
 
 Meanwhile, plugins register with the databus, letting it know the types of data that they consume and produce.  The databus confirms that it knows what the requisite types look like, and that there are plugins that provide, or consume the requisite types.  Given the example types above (atom position data) a plugin may choose to request data from any place in the tree, e.g., sphinx/atomic/position, or even sphinx/atomic.
 
-Plugin sources and processors place data on the bus, and the bus routes it to the appropriate downstream plugins.  These destination plugins receive data from the bus, do some work on it and put it back on the bus.  Or if they are terminal plugins, they write their output to a file, socket, etc.
+After the databus has validated the pipeline, in terms of impedance matching of the plugin inputs and outputs, the pipeline is executed.  Plugin sources and processors place data on the bus, and the bus routes it to the appropriate downstream plugins.  These destination plugins receive data from the bus, do some work on it and put it back on the bus.  Or if they are terminal plugins, they write their output to a file, socket, etc.
+
+One nice side effect of this work is that it should be possible to somewhat automagically build pipelines given input sources, and output sinks.  For example, given a PDB input file, and an output .dx file, the databus could conceivably infer that a PDB reader plugin should feed it's output to PDB2PQR, which then needs to feed a solver plugin.  Given this partial pipeline information, a set of alternatives can be presented to the user to complete, and then run the pipeline.
 
 ##Remote Jobs
 ###MPI
