@@ -12,9 +12,38 @@ APBS 2.0, aka *Sphinx*, is an effort to create an up-to-date platform for perfor
 
 ###Processors
 
-###Remote Jobs
+##Databus
+Of course plugins must communicate to do real work.  Given the plethora of plugins existing, and yet to be devised, the communication mechanism must needs be generic enough to be useful across current and future plugins.  However, it must not be so generic that an unnecessary onus is placed upon the plugin writer.  Finally, the sum of the data passed around during an APBS session should be part of a cohesive whole.  As a whole, the data may be operated upon later: searched, indexed, reviewed, bits pulled out for further investigation, etc.  This may convey advantages to plugin writers as well.
 
-##Semantic Databus
+As of this writing, the Sphinx prototype has bypassed all outlined above in favor of getting something working in the vein of what we envision.  As such, the pipelines are constructed manually, and the data format passed betwixt plugins is tacitly agreed upon by the plugins themselves.  Clearly, this is insufficient in the long run.
+
+Going forward we would like to develop a framework that supports the definition, and use of *data types* useful to the subject domain of APBS.  Sphinx will ship with some predefined types, but it will generally be up to plugin writers to define those that are useful for their plugins.
+
+The process is imagined to consist of first registering a data type with the databus.  This requires that the data type have a name, and a structure, defined via a JSON schema.  Once registered, the databus incorporates it's structure into the central data representation.
+
+Incorporation is possible because of the data type naming convention, which is unix filesystem path-like, going from general to specific -- e.g., sphinx/atomic/position/x, sphinx/atomic/position/y.  This is of course a tree, therefor the central representation is a tree of data instances.  New data types are incorporated into the tree in the appropriate location.
+
+From the JSON representation, the databus can generate Python objects from instances of the data, upon which the plugins can operate.  For example, the following JSON can be easily converted to a Python object.
+
+```JSON
+{"sphinx" : {
+   "atomic" : [{
+     "atom1" : {
+       "position": {
+         "x": 53.66,
+         "y": 5.42,
+         "z": 66.53
+       }}
+     }
+   ]
+ }
+}
+```
+And then the plugin can access the position information as a Python dictionary.
+
+Meanwhile, plugins register with the databus, letting it know the types of data that they consume and produce.  The databus confirms that it knows what the requisite types look like, and that there are plugins that provide, or consume the requisite types.  Given the example types above (atom position data) a plugin may choose to request data from any place in the tree, e.g., sphinx/atomic/position, or even sphinx/atomic.
+
+Plugin sources and processors place data on the bus, and the bus routes it to the appropriate downstream plugins.  These destination plugins receive data from the bus, do some work on it and put it back on the bus.  Or if they are terminal plugins, they write their output to a file, socket, etc.
 
 ##Remote Jobs
 ###MPI
