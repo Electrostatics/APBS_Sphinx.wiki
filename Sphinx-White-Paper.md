@@ -1,8 +1,17 @@
 #Sphinx White Paper
 APBS 2.0, aka *Sphinx*, is an effort to create a modern platform for performing electrostatic calculations and operations.  It's main feature is a that it is a "pluggable" architecture in order to make it easily extensible.  At the same time we aim to make Sphinx backward compatible with existing APBS `*.in` files.
 
-##Execution pipelines
+Sphinx itself is simply the architecture for which plugins are written.  The "real" work is performed by the plugins.  For example, the functionality of APBS and PDB2PQR will be migrated to plugins.  It is hoped that other community modules will follow.  Besides the mechanical hosting of plugin modules, the main purpose of the Sphinx architecture is to facilitate the routing of data between it's plugins.
+
+For example, a plugin may read PDB data, pass that to PDB2PQR where it will be processed and eventually passed to the Multigrid solver which will generate a dx-file.  This essentially integrates what was once several different command line programs, with several different files to keep track of, into a single, unified tool.
+
+##Execution Pipelines
+There necessarily needs to a means by which to specify how data is routed from plugin to plugin.  A set of plugins, connected end-to-end, where the previous feeds it's output to the input of the next is referred to as a an *Execution Pipeline*, or simply a *pipeline*.
+
+For maximum flexibility, pipelines are specified in a text file, which by convention has the *apbs* extension.  A set of pre-built workflows will be provided to the end user so that it's not necessary to create a pipeline configuration to perform routine tasks.
+
 ###Configuration Files
+
 
 ##Plugins
 
