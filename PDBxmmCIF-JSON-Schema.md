@@ -1,0 +1,5 @@
+This note is about how we have created a JSON Schema using the PDBxmmCIF metadata, and some about how it's used in Sphinx.  See issue [#1](/Electrostatics/APBS_Sphinx/issues/1) for more information on what exactly PDBxmmCIF is all about.  If you need some help with JSON Schema, this is a [nice tutorial](http://spacetelescope.github.io/understanding-json-schema/).
+
+We generate the JSON schema file from the PDBx/mmCIF schema.  The code used to do this is [here](../blob/master/prototype/sphinx/bootstrap/build_pdbx_types.py).  It relies heavily on (this Python library)[http://mmcif.wwpdb.org/docs/sw-examples/python/html/], which was only modified to support Python 3.
+
+The resultant JSON Schema generates 378 different JSON properties from the the V4 PDBx/mmCIF schema.  The organization of the schema lists each of these properties in the `properties` object as references to their definitions in the `definitions` dictionary.
