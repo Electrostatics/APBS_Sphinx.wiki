@@ -5,3 +5,5 @@ We generate the JSON schema file from the PDBx/mmCIF schema.  The code used to d
 The resultant JSON Schema generates 378 different JSON properties from the the V4 PDBx/mmCIF schema.  The organization of the schema lists each of these properties in the `properties` object as references to their definitions in the `definitions` object.  It's worth mentioning that in Python the schema is implemented as a dictionary.
 
 It's worth mentioning that the schema is not generated with perfect fidelity.  For example there are regular expressions in the PDBx/mmCIF schema that are used to validate type instances that aren't reflected in the JSON Schema.  While the JSON Schema does support regular expression "patterns" for validation, this was not included at the time the generator was written in the interest of time.
+
+The entire thing is wrapped up in the [TypeManager](../blob/master/prototype/sphinx/databus/typemanager.py) class.  It provides a Python wrapper to the JSON Schema, supporting operations like creating a new type, extending an existing type, and creating instances of types.
