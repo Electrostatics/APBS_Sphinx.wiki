@@ -8,4 +8,4 @@ The entire thing is wrapped up in the [TypeManager](../blob/master/prototype/sph
 
 N.B.: the schema is not generated with perfect fidelity.  For example there are regular expressions in the PDBx/mmCIF schema that are used to validate type instances that aren't reflected in the JSON Schema.  While the JSON Schema does support regular expression "patterns" for validation, this was not included at the time the generator was written in the interest of time.
 
-<a name="footnote1">1</a>: This is implemented as something that looks more like composition than encapsulation.
+<a name="footnote1">1</a>: This is implemented as something that looks more like composition than encapsulation.  This is sort of a bummer.  My initial vision was of a hierarchical type system.  The advantage that I saw to this was that a plugin might handle something like, `atom_site`, and if you sent it an instance of a sub-type of `atom_site`, like `apbs_atom_site`, when it would handle that naturally.  Not that this is impossible with composition, it's just more awkward, IMO.  All that said, the utility of my initial idea is still unknown, so it's really not the right time to pursue it further.
