@@ -1,0 +1,58 @@
+Pipeline Configuration files (.apbs files) are static files that create a pipeline of plugins that Sphinx will execute.  We call this a pipeline because of the way that plugins operate, transferring data from one to the next.  The first plugin in a pipeline will typically read a file, and pass that text to a plugin that parses the text in preparation for the next plugin in the pipeline.
+
+The format of the .apbs files is currently Python code.  We have hooked into some of the Python class meta-methods to enable this to work.  We chose to do it this way because it proved the quickest way to get something working.  It's still unclear whether we will stick with this, or decide to replace it with a domain-specific language.
+
+Below is an example of a pipeline file, taken from [dual-geoflow.apbs](../blob/master/prototype/example/dual-geoflow.apbs), with explanations inline:
+
+```python
+# Here we are creating a pipeline.  read_file, parse_xyzr, and geoflow are plugins.
+# read_file is the first in the pipeline, and write_file is the last.  Plugins are
+# chained together by connecting them with dots (.).  Note that these things are
+# functions, which is why each plugin has "()" after it.  Also, the entire thing
+# is enclosed in parens.  This is necessary so that we can list plugins on separate
+# lines.  This is because we are using Python as our pipeline spec language.  Using
+# Python also requires that we follow it's draconian indention rules.
+# The read_file plugin takes a parameter, which is the name of the file to read,
+# and specified explicitly here: "./example/diet.xyzr".  Similarly write_file takes
+# a file name to which it will write it's output: "diet.txt".
+# parse_xyzr and geoflow each take input from the previous plugin (read_file, and 
+# parse_xyzr, respectively) and write their results to the next plugin in the chain
+# (geoflow, and write_file, respectively).
+(
+    read_file("./example/diet.xyzr")
+        .parse_xyzr()
+        .geoflow()
+        .write_file("diet.txt")
+)
+
+# Here we are creating a pipeline and assigning it to a variable called geo_output.
+# In this example, the read_file parameter is "params['infile']".  This means that the 
+# user specifies the file to read on the command line invocation of apbs.py,
+# like so: "infile=<file-to-read>".
+geo_output = (
+    read_file(params['infile'])
+        .parse_xyzr()
+        .geoflow()
+)
+
+# Since we stored the pipeline in the "geo_output" variable, we can extend the pipeline
+# as below.  Here, as above, the parameter to write_file is retrieved from the command
+# line.
+geo_output.write_file(params['outfile'])
+
+# Here we are adding another plugin to the pipeline stored in "geo_output".  This
+# effectively creates a "tee" in the pipeline.  Thus the output of the geoflow 
+# plugin is routed both to write_file as well as write_stdout.  Thus, the output
+# of geoflow will be both written to a file, as well as to the terminal.
+geo_output.write_stdout()
+
+(
+    read_file("./example/diet.xyzr")
+        .parse_xyzr()
+        .geoflow()
+        .write_file("diet.txt")
+)
+```
+The end result of the above configuration is that two pipelines will be created and executed in parallel.
+
+Note that these files are meant to be used by the end-user, if not created by that same user.  While there is nothing wrong with folks creating their own pipeline files, we don't want to have to place that burden on our users: our goal is to provide pipelines for the most common tasks.
