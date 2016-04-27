@@ -1,3 +1,4 @@
+##Configuration Files
 Pipeline Configuration files (.apbs files) are static files that create a pipeline of plugins that Sphinx will execute.  We call this a pipeline because of the way that plugins operate, transferring data from one to the next.  The first plugin in a pipeline will typically read a file, and pass that text to a plugin that parses the text in preparation for the next plugin in the pipeline.
 
 The format of the .apbs files is currently Python code.  We have hooked into some of the Python class meta-methods to enable this to work.  We chose to do it this way because it proved the quickest way to get something working.  It's still unclear whether we will stick with this, or decide to replace it with a domain-specific language.
@@ -56,3 +57,8 @@ geo_output.write_stdout()
 The end result of the above configuration is that two pipelines will be created and executed in parallel.
 
 Note that these files are meant to be used by the end-user, if not created by that same user.  While there is nothing wrong with folks creating their own pipeline files, we don't want to have to place that burden on our users: our goal is to provide pipelines for the most common tasks.
+
+##Python Implementation
+The code itself is fairly straight forward.  The [Coordinator](../blob/master/prototype/sphinx/core/coordinator.py) opens the pipeline file and uses Python's `compile` and `exec` built-in function to execute the file.  By this time, the plugins have already been partially initialized and loaded into a dict that is passed with the `exec` call.  The net effect is that when the first plugin is called by `exec` a new instance is constructed.  Since the plugins are chained together, the next plugin in the chain is called as a method on the first plugin.  This problem is solved by a custom `__getattr__` method implementation in the plugin base class.
+
+In our plugin `__getattr__` method we search a dict for a mapping from the plugin name (in the pipeline file) to the constructor for that plugin's implementation, and then invoke it.  This continues until we have done this for each plugin in the chain.
